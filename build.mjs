@@ -1,0 +1,12 @@
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+const blog = await readFile('blog.html', 'utf8');
+const html = await readFile('index.html', 'utf8');
+const css = await readFile('style.css', 'utf8');
+const referenceCss = await readFile('reference.css', 'utf8');
+const crowd = await readFile('crowd.png', 'base64');
+const people = await readFile('people.png', 'base64');
+const js = await readFile('app.js', 'utf8');
+const assets = {'/blog': [blog, 'text/html; charset=utf-8'], '/blog/': [blog, 'text/html; charset=utf-8'], '/': [html, 'text/html; charset=utf-8'], '/style.css': [css, 'text/css; charset=utf-8'], '/reference.css': [referenceCss, 'text/css; charset=utf-8'], '/app.js': [js, 'text/javascript; charset=utf-8']};
+const worker = `const assets = ${JSON.stringify(assets)};\nconst images = {'/crowd.png':${JSON.stringify(crowd)},'/people.png':${JSON.stringify(people)}};\nexport default { async fetch(request) { const url = new URL(request.url); if (url.pathname === '/api/blog' && request.method === 'POST') return Response.json({error:'Publishing requires the configured blog server.'}, {status:503}); if (request.method !== 'GET') return new Response(null, {status: 405, headers: {'Allow':'GET'}}); if (url.pathname === '/api/blog') return Response.json({posts: []}); if (images[url.pathname]) return new Response(Uint8Array.from(atob(images[url.pathname]), c => c.charCodeAt(0)), {headers:{'Content-Type':'image/png'}}); const asset = assets[url.pathname]; return asset ? new Response(asset[0], {headers: {'Content-Type':asset[1]}}) : new Response('Not found', {status:404}); } };\n`;
+await mkdir('dist/server', {recursive:true});
+await writeFile('dist/server/index.js', worker);
