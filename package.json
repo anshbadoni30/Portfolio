@@ -2,9 +2,11 @@
   "name": "ansh-badoni-portfolio",
   "private": true,
   "type": "module",
+  "engines": { "node": ">=22" },
   "scripts": {
     "start": "node server.mjs",
     "build": "node build.mjs",
-    "build:vercel": "node build-vercel.mjs"
+    "build:vercel": "node build-vercel.mjs",
+    "test": "node test-blog.mjs && node test-hosted-blog.mjs"
   }
 }

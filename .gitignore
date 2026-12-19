@@ -1,2 +1,8 @@
 blog-posts.json
 blog-posts.json.*.tmp
+dist/
+.openai/
+.vercel/
+.env
+.env.*
+node_modules/

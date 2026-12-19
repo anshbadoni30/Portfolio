@@ -1,20 +1,47 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Writing about code and AI by Ansh Badoni.">
-  <title>Blog — Ansh Badoni</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121311">
+  <title>Field Journal — Ansh Badoni</title>
+  <meta name="description" content="Field notes on code, backend systems and AI by Ansh Badoni.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Field Journal — Ansh Badoni">
+  <meta property="og:description" content="Software engineering, backend systems and applied AI from Delhi, India.">
+  <meta property="og:image" content="https://ansh-badoni-portfolio.vercel.app/assets/social.png">
+  <meta property="og:image:alt" content="Ansh Badoni and a sculpted copper signal knot">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/instrument-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/reference.css">
-  <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark' } catch {}</script>
+  <script type="module" src="/app.js"></script>
 </head>
-<body class="blog-page">
-  <header class="header wrap"><button class="theme-toggle" aria-label="Switch color theme" title="Switch color theme"><span class="moon">☾</span><span class="sun">☀</span></button><a class="wordmark" href="/">ansh<span>.</span></a><a class="header-contact" href="mailto:ab.anshbadoni@gmail.com">Let’s talk <span>↗</span></a></header>
-  <main>
-    <section class="section wrap" id="blog"><div class="section-top"><div><span class="kicker">NOTES & IDEAS</span><h1>From the blog<span class="accent">.</span></h1></div><p>Thoughts on code, AI, and the things I’m learning along the way.</p></div><div id="blog-list" class="blog-posts" aria-live="polite"><div class="blog-empty"><span class="blog-icon">✎</span><div><h3>Something thoughtful is on its way.</h3><p>New writing will appear here soon.</p></div></div></div><details class="blog-compose"><summary>Write a post</summary><form id="blog-form"><label for="post-title">Title</label><input id="post-title" name="title" maxlength="160" required><label for="post-body">Your post</label><textarea id="post-body" name="body" rows="6" maxlength="12000" required></textarea><label for="post-password">Owner password</label><input id="post-password" name="password" type="password" autocomplete="current-password" required><div class="blog-form-bottom"><p id="blog-status" role="status" aria-live="polite"></p><button class="button primary" type="submit">Post</button></div></form></details></section>
-  </main>
-  <nav class="dock" aria-label="Page navigation"><a href="/#home" aria-label="Home" title="Home">⌂</a><a href="/#about" aria-label="About" title="About">◉</a><a href="/#skills" aria-label="Skills" title="Skills">⌘</a><a href="/#projects" aria-label="Projects" title="Projects">◇</a><a href="/#experience" aria-label="Experience" title="Experience">▤</a><a href="/blog" aria-current="page" aria-label="Blog" title="Blog">▧</a><a href="/#contact" aria-label="Contact" title="Contact">✉</a></nav>
-  <script src="/app.js"></script>
-</body>
-</html>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast wrap">
+  <div class="identity">
+    <button type="button" class="theme-toggle icon-button" aria-label="Switch color theme"><svg aria-hidden="true" class="moon"><use href="/assets/icons.svg#moon"></use></svg><svg aria-hidden="true" class="sun"><use href="/assets/icons.svg#sun"></use></svg></button>
+    <a class="brand" href="/" aria-label="Ansh Badoni, home"><svg aria-hidden="true" ><use href="/assets/icons.svg#mark"></use></svg><span>Badoni<span class="brand-dot">.</span></span></a>
+  </div>
+  <nav class="top-nav" aria-label="Primary"><a href="/#projects">Selected work</a><a href="/#about">About</a><a href="/blog" aria-current="page">Journal</a></nav>
+  <a class="contact-nav" href="mailto:ab.anshbadoni@gmail.com">Get in touch <svg aria-hidden="true" ><use href="/assets/icons.svg#ne"></use></svg></a>
+</header>
+<main class="journal wrap" id="main">
+  <a class="back" href="/#home">← Portfolio</a>
+  <p class="eyebrow"><i></i> Notes & ideas</p><h1>Field <em>journal.</em></h1>
+  <p class="intro">Notes on code, AI, and what I’m learning along the way.</p>
+  <section aria-label="Published posts" id="blog-list" aria-live="polite"><p class="blog-empty">New writing will appear here soon.</p></section>
+  <noscript><a href="/api/blog">Read the public journal feed</a></noscript>
+  <details class="composer" hidden><summary>Write a post <span>Owner access</span></summary>
+    <form id="blog-form" method="post" action="/api/blog"><label for="title">Title</label><input id="title" name="title" maxlength="160" required>
+      <label for="body">Your post</label><textarea id="body" name="body" rows="6" maxlength="12000" required></textarea>
+      <label for="password">Owner password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+      <div class="form-end"><p id="blog-status" role="status"></p><button class="work-link" type="submit">Post <svg aria-hidden="true" ><use href="/assets/icons.svg#ne"></use></svg></button></div>
+    </form>
+  </details>
+</main>
+<footer class="wrap foot"><a href="/">Ansh Badoni</a><a href="mailto:ab.anshbadoni@gmail.com">ab.anshbadoni@gmail.com</a></footer><nav class="dock" aria-label="Section shortcuts"><a href="/#home" aria-label="Home"><svg aria-hidden="true" ><use href="/assets/icons.svg#home"></use></svg><span>Home</span></a><a href="/#projects" aria-label="Work"><svg aria-hidden="true" ><use href="/assets/icons.svg#work"></use></svg><span>Work</span></a><a href="/#about" aria-label="About"><svg aria-hidden="true" ><use href="/assets/icons.svg#user"></use></svg><span>About</span></a><a href="/#skills" aria-label="Toolkit"><svg aria-hidden="true" ><use href="/assets/icons.svg#tools"></use></svg><span>Toolkit</span></a><a href="/#experience" aria-label="Experience"><svg aria-hidden="true" ><use href="/assets/icons.svg#route"></use></svg><span>Experience</span></a><a href="/blog" aria-label="Journal" aria-current="page"><svg aria-hidden="true" ><use href="/assets/icons.svg#book"></use></svg><span>Journal</span></a><a href="/#contact" aria-label="Contact"><svg aria-hidden="true" ><use href="/assets/icons.svg#mail"></use></svg><span>Contact</span></a></nav>
+</body></html>

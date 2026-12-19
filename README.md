@@ -1,42 +1,54 @@
-# Portfolio
+# Signal Atlas
 
-Ansh Badoni’s software engineering portfolio. The homepage covers the tech stack, three featured projects, experience, education, and contact details. The blog lives on a separate page.
+![Signal Atlas portfolio cover](assets/social.png)
 
-[Live portfolio](https://ansh-badoni-portfolio.vercel.app/) · [Blog](https://ansh-badoni-portfolio.vercel.app/blog)
+Ansh Badoni’s software engineering portfolio, built as an interactive atlas of backend and machine-learning work. The opening copper sculpture is a procedural trefoil with 120 machined ribs. Visitors can turn it, slice it, inspect project schematics through a magnifying lens, and scrub the curve between career milestones.
 
 ## Run locally
 
-Use Node.js 22 or newer with npm. The project uses plain HTML, CSS, JavaScript, and Node.js, with no npm dependencies to install.
+Use Node.js 22 or later and npm. All runtime code, fonts, marks and illustrations ship with the repository.
 
 ```sh
 npm start
 ```
 
-Open [localhost:3000](http://localhost:3000/) for the portfolio or [localhost:3000/blog](http://localhost:3000/blog) for the blog. The local server binds to `127.0.0.1` and accepts a `PORT` environment variable if port 3000 is in use.
+Open [the portfolio](http://localhost:3000/) or [the journal](http://localhost:3000/blog). Set `PORT` to use a different local port.
 
-## Edit the site
+## Edit the atlas
 
-| File | What to edit |
+| File | Contents |
 | --- | --- |
-| `index.html` | Profile, tech stack, experience, education, contact links, and the featured cards between `PROJECTS` and `END PROJECTS`. |
-| `blog.html` | Blog page layout, empty message, and writing form. |
-| `style.css` and `reference.css` | Layout, themes, typography, and animations. |
-| `app.js` | Theme switching, scroll and hover interactions, and the blog interface. |
-| `server.mjs` and `api/blog.js` | Local server and hosted blog API, respectively. |
+| `index.html` | Profile, toolkit, timeline, contact and the three commented project studies. Each study contains its repository URL, diagram and three annotated stages. |
+| `assets/plates/` | Original vector illustrations for the auction, API and signed-digit studies. The auction points and grid values are schematic. |
+| `style.css` | Themes, type, editorial layout, responsive behavior, focus states and motion. |
+| `app.js`, `atlas.js` and `instrument.js` | Theme persistence, section shortcuts, inspection lenses, career timeline and sculpture controls. |
+| `sculpture.js` | Parametric mesh, copper shader, pointer controls and event-driven WebGL renderer. |
+| `assets/knot.webp` and `assets/social.png` | Pre-rendered sculpture for static browsers and a social sharing image. |
+| `blog.html` and `journal.js` | Public reading page and owner’s publishing form. |
+| `site-files.mjs` | Public asset manifest shared by both builds and the local server. |
 
-## Blog
+Project summaries follow the linked repositories. The diagrams illustrate the engineering approach. Each project’s source link opens the implementation. To replace a study, edit its marked block, replace its SVG, and update the three lens focal points in `atlas.js`.
 
-The blog page loads posts from `GET /api/blog`. On the local server, set `BLOG_ADMIN_PASSWORD` to a value of at least 12 characters before starting the server. Open **Write a post** on the blog page, enter a title and body, then submit with the owner password. Posts persist in `blog-posts.json` by default. Set `BLOG_STORE_PATH` to use another file. Keep the password and local post data out of Git.
+The homepage and case studies are available as HTML. A responsive WebP supplies the first view of the sculpture. The first pointer or keyboard interaction loads the GPU renderer. It draws on demand while visible. Reduced motion uses immediate rotations and stage changes. Touch users can drag the sculpture, select a diagram stage or use the timeline year controls.
 
-The current Vercel blog API serves an empty public feed. Publishing on Vercel requires persistent storage and owner authentication to be configured. Local posts stay in the local data file.
+## Journal
 
-## Build and check
+`GET /api/blog` serves the public feed. The editor sends a title, body and owner password to the same route with `POST`. A successful write appears immediately in the author’s view.
+
+**Local Node server.** Set `BLOG_ADMIN_PASSWORD` to a private value of at least 12 characters before running `npm start`. Writes are serialized and stored in `blog-posts.json`. Set `BLOG_STORE_PATH` to change the file. The journal starts empty.
+
+**Vercel.** The API in `api/blog.js` supports an existing Redis REST store. Configure `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` and `BLOG_ADMIN_PASSWORD` in the intended Vercel environment to enable publishing. Use separate stores for preview and production if both accept writes. With no store configured, the feed starts empty and the editor reports that publishing is unavailable. Keep credentials in environment settings. [Redis REST interface](https://upstash.com/docs/redis/features/restapi)
+
+## Build and verify
 
 ```sh
+npm test
 npm run build:vercel
-node test-blog.mjs
+npm run build
 ```
 
-The Vercel build emits the static site to `dist/vercel`. Vercel uses `vercel.json` for the build and `api/blog.js` for the hosted endpoint. The blog test checks public reads, password-protected writes, cross-origin rejection, and persistence after a server restart.
+Vercel uses `vercel.json` and publishes the generated files in `dist/vercel` alongside the journal function. The separate static Worker edition lives in `dist/server/index.js` and serves a read-only empty journal feed. The API tests cover local persistence and authorization plus the serverless handler against a simulated Redis REST transport.
 
-`npm run build` produces the separate Worker build at `dist/server/index.js`.
+## Type and marks
+
+Manrope and Instrument Serif are distributed under the SIL Open Font License. License files accompany the local font subsets. Technology marks come from [Devicon](https://github.com/devicons/devicon), [Simple Icons](https://simpleicons.org/) and [SVGL](https://svgl.app/). Each belongs to its respective owner.
