@@ -19,7 +19,12 @@ test('all and only public files are shipped',async()=>{
   assert.equal(htmlName('/work'),'work.html');
   for(const [path,bytes,type] of bundle) {
     assert.ok(type && bytes.length,path);
-    assert.doesNotMatch(path,/\.(heic|jpg|jpeg|env|mp4)$/i);
+    assert.doesNotMatch(path,/\.(heic|jpeg|env|mp4)$/i);
+    if (path.endsWith('.jpg')) {
+      assert.ok(books.some(book=>book.cover===path));
+      assert.equal(type,'image/jpeg');
+      assert.equal(bytes.readUInt16BE(0),0xffd8);
+    }
   }
   assert.equal(files.get('/media/Ansh-Badoni-Resume.pdf').subarray(0,5).toString(),'%PDF-');
 });
@@ -70,6 +75,15 @@ test('journey chronology, library variants and skill inventory',()=>{
 test('point positions are deterministic',()=>{
   const gradient=new Uint8Array(580*600*4).fill(180);
   assert.deepEqual(sample(gradient,5),sample(gradient,5));
+});
+test('technology symbols are present in the local sprite',()=>{
+  const sprite=files.get('/media/marks.svg').toString();
+  const ids=[...sprite.matchAll(/ id="([^"]+)"/g)].map(match=>match[1]);
+  assert.equal(ids.length,new Set(ids).size);
+  const uses=[...files.get('/work').toString().matchAll(/<use href="\/media\/marks.svg#([^"]+)"/g)];
+  // SQL uses the generic database glyph, all other skills have brand marks.
+  assert.equal(uses.length,Object.values(skills).flat().length-1);
+  for (const [,id] of uses) assert.ok(ids.includes(id),id);
 });
 test('Worker serves exact assets and supports clean routes and HEAD',async()=>{
   const manifest=Object.fromEntries(bundle.map(([name,bytes,type])=>[name,[bytes.toString('base64'),type]]));

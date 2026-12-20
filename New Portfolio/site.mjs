@@ -6,11 +6,13 @@ export const assets = [
   'fonts/geist.woff2','fonts/geist-mono.woff2','fonts/geist-LICENSE.txt','fonts/geist-mono-LICENSE.txt',
   'media/marks.svg', 'media/Simple-Icons-LICENSE.txt', 'media/Ansh-Badoni-Resume.pdf',
   'media/portrait-dark.webp', 'media/portrait-light.webp', 'media/tone.webp', 'media/travel.webp', 'media/social.png',
-  'media/dark-small.webp','media/light-small.webp'
+  'media/dark-small.webp','media/light-small.webp',
+  'media/Devicon-LICENSE.txt','media/LobeHub-LICENSE.txt',
+  'media/steve-jobs.jpg','media/subconscious-mind.jpg','media/atomic-habits.jpg','media/bhagavad-gita.jpg'
 ];
 const types = {
   js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',txt:'text/plain; charset=utf-8',
-  pdf:'application/pdf',svg:'image/svg+xml',webp:'image/webp',png:'image/png',woff2:'font/woff2'
+  pdf:'application/pdf',svg:'image/svg+xml',webp:'image/webp',png:'image/png',jpg:'image/jpeg',woff2:'font/woff2'
 };
 export const htmlName = route => route==='/'?'index.html':route.slice(1)+'.html';
 export async function fileFor(path,origin) {

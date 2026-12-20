@@ -18,19 +18,19 @@ function about() {
 }
 
 const logoNames = {
-  Python:'python','C++':'cplusplus', Go:'go', Java:'openjdk', HTML:'html5', CSS:'css', JavaScript:'javascript',
-  Flask:'flask','Node.js':'nodedotjs', MCP:'modelcontextprotocol', LangChain:'langchain', LangGraph:'langgraph',
-  'Hugging Face':'huggingface', Ollama:'ollama', Gemini:'googlegemini', Claude:'claude', TensorFlow:'tensorflow',
-  Keras:'keras','Google Cloud':'googlecloud',Docker:'docker','GitHub Actions':'githubactions', Git:'git',
-  GitHub:'github', Selenium:'selenium', JUnit:'junit5', Jenkins:'jenkins'
+  Python:'python', 'C++':'cplusplus', Go:'go', Java:'java', HTML:'html5', CSS:'css3', JavaScript:'javascript',
+  Flask:'flask', 'Node.js':'nodejs-icon', 'REST APIs':'rest', MCP:'mcp', 'Azure SQL Database':'azuresqldatabase',
+  LangChain:'langchain', LangGraph:'langgraph', LangSmith:'langsmith', FAISS:'meta-icon', Chroma:'chroma',
+  'Hugging Face':'hugging-face-icon', Ollama:'ollama', OpenAI:'openai', Gemini:'gemini', Claude:'claude',
+  TensorFlow:'tensorflow', Keras:'keras', YOLOv8:'ultralytics', 'Azure Web App':'app-services',
+  'Azure Container Registry':'container-registries', 'AWS EC2':'aws-ec2', 'AWS CloudWatch':'aws-cloudwatch',
+  'Amazon S3':'aws-s3', 'Google Cloud':'googlecloud', Docker:'docker-icon', 'GitHub Actions':'githubactions',
+  Git:'git', GitHub:'github', Selenium:'selenium', JUnit:'junit', Jenkins:'jenkins'
 };
 function skillMark(skill) {
   const logo = logoNames[skill];
-  if (logo) return `<svg class="icon" aria-hidden="true"><use href="/media/marks.svg#${logo}"/></svg>`;
-  if (/SQL|Chroma|FAISS|S3/.test(skill)) return icon('db');
-  if (/AWS|Amazon|Azure/.test(skill)) return icon('cloud');
-  if (/AI|Lang|YOLO/.test(skill)) return icon('spark');
-  return icon('code');
+  if (!logo) return icon(skill==='SQL'?'db':'code');
+  return `<svg class="icon mark-${logo}" aria-hidden="true"><use href="/media/marks.svg#${logo}"/></svg>`;
 }
 
 function work() {
@@ -67,8 +67,8 @@ export function library(collection=books) {
     <h1>Library.</h1>
     <p class="lead">Reading is how I slow down. This is where I keep the books I’ve finished and the ideas that stayed with me.</p>
     ${collection.length?'':'<p class="empty">I’ll add my first book here soon.</p>'}
-    <ul class="shelf">${collection.map(({title,author,design,cover,finished,takeaway})=>`<li>
-      ${cover?`<img class="book" src="${cover}" alt="">`:`<div class="book ${design || ''}" aria-hidden="true"><span>${title}</span><i></i><small>${author || ''}</small></div>`}
+    <ul class="shelf">${collection.map(({title,author,cover,finished,takeaway})=>`<li>
+      ${cover?`<div class="book"><img src="${cover}" alt="" decoding="async"></div>`:''}
       <h2>${title}</h2>${author?`<p>${author}</p>`:''}
       ${finished?`<time datetime="${finished}">${finished}</time>`:''}
       ${takeaway?`<p>${takeaway}</p>`:''}

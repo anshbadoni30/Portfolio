@@ -11,12 +11,41 @@ function labelTheme() {
 }
 theme.hidden = menu.hidden = false;
 labelTheme();
-theme.addEventListener('click',()=>{
+function applyTheme(next) {
   root.classList.add('switching');
-  root.dataset.theme = root.dataset.theme==='dark'?'light':'dark';
-  try { localStorage.setItem('theme',root.dataset.theme); } catch {}
+  root.dataset.theme = next;
+  try { localStorage.setItem('theme',next); } catch {}
   labelTheme();
   requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('switching')));
+}
+
+let transition;
+let requestedTheme = root.dataset.theme;
+theme.addEventListener('click',()=>{
+  const next = requestedTheme = requestedTheme==='dark'?'light':'dark';
+  transition?.skipTransition();
+  if (reduced.matches || !document.startViewTransition) {
+    applyTheme(next);
+    return;
+  }
+  const rect=theme.getBoundingClientRect();
+  const x=rect.left+rect.width/2;
+  const y=rect.top+rect.height/2;
+  // Measure the farthest corner from the icon, even on a narrow screen.
+  const range=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  root.style.setProperty('--theme-center',x+'px '+y+'px');
+  root.style.setProperty('--theme-range',Math.ceil(range)+'px');
+  const reveal=document.startViewTransition(()=>applyTheme(next));
+  transition=reveal;
+  // A second click can cancel the snapshot before it is ready. The update
+  // still runs and finished still resolves, even when the animation is skipped.
+  reveal.ready.catch(()=>{});
+  reveal.finished.finally(()=>{
+    if (transition!==reveal) return;
+    transition=null;
+    root.style.removeProperty('--theme-center');
+    root.style.removeProperty('--theme-range');
+  });
 });
 
 function showMenu(open) {
@@ -113,6 +142,7 @@ window.addEventListener('pagehide',()=>{
 window.addEventListener('pageshow',event=>{
   if (event.persisted) {
     try { root.dataset.theme = localStorage.getItem('theme')==='light'?'light':'dark'; } catch {}
+    requestedTheme=root.dataset.theme;
     labelTheme();
     init(false);
   }

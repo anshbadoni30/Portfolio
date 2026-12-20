@@ -57,7 +57,6 @@ async function prepare(portraitFile, travelFile) {
   const photo = createCanvas(1080,1440);
   const photoCtx = photo.getContext('2d');
   photoCtx.imageSmoothingQuality = 'high';
-  photoCtx.filter = 'grayscale(1)';
   photoCtx.drawImage(travel,0,0,1080,1440);
   await writeFile(path.join(media,'travel.webp'),photo.toBuffer('image/webp',86));
 }

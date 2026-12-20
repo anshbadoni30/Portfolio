@@ -106,6 +106,14 @@ try {
   assert.ok(!initial.equals(await face.screenshot()));
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await mobile.tap('.theme');
+  await mobile.waitForFunction(()=>document.documentElement.dataset.theme==='light');
+  await mobile.evaluate(()=>{
+    const theme=document.querySelector('.theme');
+    theme.click();
+    theme.click();
+  });
+  await mobile.waitForFunction(()=>!document.documentElement.style.getPropertyValue('--theme-range'));
+  assert.equal(await mobile.getAttribute('html','data-theme'),'light');
   await mobile.tap('button.menu');
   await mobile.keyboard.press('Escape');
   assert.equal(await mobile.getAttribute('button.menu','aria-expanded'),'false');

@@ -19,8 +19,10 @@ void main() {
   vec2 local = position-.5;
   vec2 delta = position-pointer;
   float distanceToPointer = length(delta);
-  float weight = (1.-smoothstep(.0,.125,distanceToPointer))*force;
-  vec2 displacement = delta / max(distanceToPointer,.002) * weight * .055;
+  // Keep the reach and displacement proportional to the portrait size.
+  const float radiusOfInfluence = .0625;
+  float weight = (1.-smoothstep(.0,radiusOfInfluence,distanceToPointer))*force;
+  vec2 displacement = delta / max(distanceToPointer,.002) * weight * radiusOfInfluence * .44;
   float depth = .7-2.2*length(local)+ink.x*.24;
   vec2 target = local + displacement + tilt*depth*.019;
   vec2 p = mix(loop,target,t)+sin(t*3.14159)*.088*vec2(sin(angle*5.+grain*7.),cos(angle+grain*13.));
