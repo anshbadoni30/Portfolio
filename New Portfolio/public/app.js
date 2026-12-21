@@ -92,6 +92,9 @@ function startMotion(entrance) {
   animated = new AbortController();
   const {signal} = animated;
   if (reduced.matches || !stage || !window.IntersectionObserver || !window.ResizeObserver) return;
+  import('./greeting.js').then(({greeting})=>{
+    if (!signal.aborted) greeting(document.querySelector('.intro'),signal);
+  }).catch(()=>{ /* Leave the initial English greeting in place. */ });
   const section=document.querySelector('.journey');
   section.classList.toggle('moving',!matchMedia('(max-height:550px)').matches);
   import('./journey.js').then(({journey})=>{
@@ -115,6 +118,25 @@ function init(entrance) {
     const update = ()=>{ clock.textContent=time.format(new Date())+' IST'; };
     update();
     interval = setInterval(update,15000);
+  }
+  // Use a brief touch response instead of a sticky emulated hover.
+  const skills = document.querySelector('#stack');
+  if (skills) {
+    let active, timer;
+    const reset = ()=>{
+      clearTimeout(timer);
+      active?.classList.remove('tapped');
+      active = null;
+    };
+    skills.addEventListener('pointerdown',event=>{
+      if(event.pointerType==='mouse' || reduced.matches) return;
+      reset();
+      active=event.target.closest('li');
+      active?.classList.add('tapped');
+      timer=setTimeout(reset,460);
+    },{signal});
+    skills.addEventListener('pointercancel',reset,{signal});
+    signal.addEventListener('abort',reset,{once:true});
   }
   startMotion(entrance);
   reduced.addEventListener('change',()=>startMotion(false),{signal});

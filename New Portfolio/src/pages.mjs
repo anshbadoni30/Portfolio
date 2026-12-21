@@ -49,11 +49,11 @@ function work() {
     </article>`).join('')}</section>
     <section id="projects" class="record"><h2>Projects</h2>${studies(true)}</section>
     <section id="certifications" class="record"><h2>Certifications</h2>
-      ${certificates.map(([name,issuer,date,url])=>`<a class="row credential" href="${url}"><span class="mono">${date}</span><div><h3>${name} ${icon('diagonal')}</h3><p>${issuer}</p></div></a>`).join('')}
+      ${certificates.map(([name,issuer,date,url])=>`<a class="row credential" href="${url}"><span class="mono">${date}</span><div><h3>${name}</h3><p>${issuer}</p></div>${icon('diagonal')}</a>`).join('')}
     </section>
     <section class="record" id="stack"><h2>Tech stack</h2>
       ${Object.entries(skills).map(([name,items])=>`<div class="row skills">
-        <h3>${name}</h3><ul>${items.map(s=>`<li>${skillMark(s)}${s}</li>`).join('')}</ul>
+        <h3>${name}</h3><ul>${items.map(s=>`<li tabindex="0">${skillMark(s)}${s}</li>`).join('')}</ul>
       </div>`).join('')}
     </section>
     <section id="resume" class="record"><div class="heading"><h2>Résumé</h2>${resume}</div>
@@ -65,7 +65,7 @@ function work() {
 export function library(collection=books) {
   return `<div class="wrap inner library">
     <h1>Library.</h1>
-    <p class="lead">Reading is how I slow down. This is where I keep the books I’ve finished and the ideas that stayed with me.</p>
+    <p class="lead">Reading is how I slow down. Here’s what I’ve finished.</p>
     ${collection.length?'':'<p class="empty">I’ll add my first book here soon.</p>'}
     <ul class="shelf">${collection.map(({title,author,cover,finished,takeaway})=>`<li>
       ${cover?`<div class="book"><img src="${cover}" alt="" decoding="async"></div>`:''}

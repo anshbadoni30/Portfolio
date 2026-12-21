@@ -1,10 +1,10 @@
+import { scatter } from './scatter.js';
 import { sample } from './points.js';
 
 const vertex = `
 attribute vec2 position;
-attribute vec3 ink;
-uniform float progress, light, scale, force;
-uniform vec2 pointer, tilt;
+attribute vec3 ink, drift;
+uniform float progress, light, scale;
 varying float opacity;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(45.6, 89.1))) * 32654.37); }
 void main() {
@@ -17,18 +17,12 @@ void main() {
   float t = smoothstep(.09+.24*grain,.82+.18*grain,progress);
   float value = mix(ink.x, ink.y, light);
   vec2 local = position-.5;
-  vec2 delta = position-pointer;
-  float distanceToPointer = length(delta);
-  // Keep the reach and displacement proportional to the portrait size.
-  const float radiusOfInfluence = .0625;
-  float weight = (1.-smoothstep(.0,radiusOfInfluence,distanceToPointer))*force;
-  vec2 displacement = delta / max(distanceToPointer,.002) * weight * radiusOfInfluence * .44;
-  float depth = .7-2.2*length(local)+ink.x*.24;
-  vec2 target = local + displacement + tilt*depth*.019;
+  vec2 target = local + drift.xy;
+  float depth = clamp(drift.z * 8., -.26, .26) * t;
   vec2 p = mix(loop,target,t)+sin(t*3.14159)*.088*vec2(sin(angle*5.+grain*7.),cos(angle+grain*13.));
   gl_Position = vec4(2.*p.x,-2.*p.y,0.,1.);
-  opacity = mix(.34+.21*z, min(value,1.), t);
-  gl_PointSize = max(1.,ink.z*scale*mix(.68,.72+.58*value,t));
+  opacity = mix(.34+.21*z, min(value,1.), t) * (1.+depth);
+  gl_PointSize = max(1.,ink.z*scale*(1.+depth)*mix(.68,.72+.58*value,t));
 }`;
 const fragment = `
 precision highp float;
@@ -69,14 +63,22 @@ function makeRenderer(canvas, field) {
     gl.enableVertexAttribArray(location);
     gl.vertexAttribPointer(location,count,gl.FLOAT,false,20,offset);
   }
+  const motion=scatter(field);
+  let settling=false;
+  const dynamic=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);
+  gl.bufferData(gl.ARRAY_BUFFER,motion.offset,gl.DYNAMIC_DRAW);
+  const drift=gl.getAttribLocation(program,'drift');
+  gl.enableVertexAttribArray(drift);
+  gl.vertexAttribPointer(drift,3,gl.FLOAT,false,0,0);
   const uniforms = {};
-  for (const key of ['scale','light','progress','pointer','tilt','force']) {
+  for (const key of ['scale','light','progress']) {
     uniforms[key] = gl.getUniformLocation(program,key);
   }
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   return {
-    draw(progress, size, state, light) {
+    draw(progress, size, pointer, light, dt) {
       const base = light ? 250/255 : 9/255;
       if (canvas.width !== size || canvas.height !== size) canvas.width = canvas.height = size;
       gl.viewport(0,0,size,size);
@@ -85,12 +87,14 @@ function makeRenderer(canvas, field) {
       gl.uniform1f(uniforms.light,Number(light));
       gl.uniform1f(uniforms.scale,size/600);
       gl.uniform1f(uniforms.progress,progress);
-      gl.uniform1f(uniforms.force,state.force);
-      gl.uniform2f(uniforms.pointer,state.x,state.y);
-      gl.uniform2f(uniforms.tilt,(state.x-.5)*state.force,(state.y-.5)*state.force);
+      const moving=motion.advance(pointer,dt);
+      // Upload a final zero field when the last spring comes to rest.
+      if (pointer.down || settling) gl.bufferSubData(gl.ARRAY_BUFFER,0,motion.offset);
+      settling=moving || pointer.down;
       gl.drawArrays(gl.POINTS,0,field.length/5);
+      return moving;
     },
-    dispose() { gl.deleteBuffer(buffer); gl.deleteProgram(program); }
+    dispose() { gl.deleteBuffer(dynamic); gl.deleteBuffer(buffer); gl.deleteProgram(program); }
   };
 }
 
@@ -110,7 +114,7 @@ self.onmessage = async ({data})=>{
       postMessage('ready');
     } catch { postMessage('fallback'); }
   } else if (renderer) {
-    renderer.draw(data.progress,data.size,data.state,data.light);
-    postMessage('painted');
+    const moving=renderer.draw(data.progress,data.size,data.pointer,data.light,data.dt);
+    postMessage(moving?'moving':'painted');
   }
 };

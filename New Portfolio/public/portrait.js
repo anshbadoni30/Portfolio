@@ -8,27 +8,17 @@ export function portrait(stage, signal, replayEntrance) {
   const replay = stage.querySelector('button');
   let visible = false, paused = false, frame = 0, last = 0, size = 0;
   let progress = replayEntrance ? 0 : 1;
-  const state = { x:.5, y:.5, force:0 };
-  const target = { ...state };
+  const pointer = {x:.5,y:.5,speed:0,stroke:0,seq:0,down:false};
+  let sampleTime=0;
   function tick(time) {
     frame = 0;
     if (!visible || paused || document.hidden || !size) return;
     const elapsed = last ? Math.min(60,time-last) : 16;
     last = time;
     progress = Math.min(1,progress+elapsed/2050);
-    let moving = false;
-    for (const key of Object.keys(state)) {
-      const difference = target[key]-state[key];
-      if (Math.abs(difference) < .001) state[key] = target[key];
-      else {
-        moving = true;
-        state[key] += difference*(1-Math.exp(-elapsed/85));
-      }
-    }
     busy=true;
-    renderer.postMessage({progress,size,state,light:document.documentElement.dataset.theme==='light'});
-    if (moving || progress<1) schedule();
-    else last = 0;
+    renderer.postMessage({progress,size,pointer,dt:elapsed/1000,light:document.documentElement.dataset.theme==='light'});
+    if (progress<1) schedule();
   }
   function schedule() {
     if (!ready || busy) { pending=true; return; }
@@ -38,6 +28,7 @@ export function portrait(stage, signal, replayEntrance) {
   function suspend() {
     cancelAnimationFrame(frame);
     frame = last = 0;
+    pointer.down=false;
   }
   const observer = new IntersectionObserver(([entry])=>{
     visible = entry.isIntersecting;
@@ -56,12 +47,19 @@ export function portrait(stage, signal, replayEntrance) {
   document.addEventListener('visibilitychange',()=>document.hidden?suspend():schedule(),{signal});
   function disturb(event) {
     const rect = canvas.getBoundingClientRect();
-    target.x = (event.clientX-rect.left)/rect.width;
-    target.y = (event.clientY-rect.top)/rect.height;
-    target.force = 1;
+    const x=(event.clientX-rect.left)/rect.width;
+    const y=(event.clientY-rect.top)/rect.height;
+    const ms=Math.max(4,event.timeStamp-sampleTime);
+    if (!pointer.down) pointer.stroke++;
+    pointer.speed=pointer.down?1000*Math.hypot(x-pointer.x,y-pointer.y)/ms:0;
+    sampleTime=event.timeStamp;
+    pointer.x=x;
+    pointer.y=y;
+    pointer.down=true;
+    pointer.seq++;
     schedule();
   }
-  function relax() { target.force = 0; schedule(); }
+  function relax() { pointer.down=false; schedule(); }
   canvas.addEventListener('pointermove',disturb,{passive:true,signal});
   canvas.addEventListener('pointerdown',disturb,{passive:true,signal});
   for (const type of ['pointerleave','pointercancel','pointerup']) canvas.addEventListener(type,relax,{signal});
@@ -71,9 +69,10 @@ export function portrait(stage, signal, replayEntrance) {
       ready=true;
       replay.hidden=false;
     }
-    if (data==='painted') stage.classList.add('rendered');
+    if (data==='painted'||data==='moving') stage.classList.add('rendered');
     busy=false;
-    if (pending || data==='ready') schedule();
+    if (pending || data==='ready' || data==='moving') schedule();
+    else last=0;
   };
   renderer.onerror=dispose;
   replay.addEventListener('click',()=>{ progress=0; schedule(); },{signal});

@@ -18,7 +18,7 @@ function diagram(project) {
       <svg class="links" aria-hidden="true">
         <defs><marker id="tip-${id}" markerWidth="6" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 5 3 0 6" fill="none" stroke="currentColor"/></marker></defs>
         ${links.map(([a,b])=>`<path data-edge="${a}-${b}" marker-end="url(#tip-${id})"/>`).join('')}
-        <circle class="packet" r="3.5" visibility="hidden"/>
+        <circle class="packet" r="3" visibility="hidden"/>
       </svg>
       ${nodeButtons}
     </div>
@@ -26,7 +26,9 @@ function diagram(project) {
       <div class="buttons">${controls.map(([name,label])=>`<button class="round" data-command="${name}" aria-label="${label}" title="${label}">${icon(name)}${name==='play'?icon('pause'):''}</button>`).join('')}</div>
       <span class="count mono"></span><p class="caption"></p>
     </div>
-    <details class="transcript"><summary>Read the steps</summary>${alternatives}</details>
+    <details class="transcript"><summary>Read the steps</summary>
+      <p class="example">Example question &nbsp; ${project.example}</p>
+      ${alternatives}</details>
     <script type="application/json">${JSON.stringify(routes).replaceAll('<','\\u003c')}</script>
   </figure>`;
 }
@@ -46,8 +48,7 @@ export function studies(full=false) {
           `<a class="text-link" href="/work#${project.id}" aria-label="Read case study for ${project.name}">Read case study ${icon('diagonal')}</a>`}
       </div>
     </div>
-    ${diagram(project)}
-    <p class="example">Example question &nbsp; ${project.example}</p>
+    <div class="illustration">${diagram(project)}</div>
     ${full ? `<div class="case-details"><p>${project.tools.join(' · ')}</p>
       <div>${project.details.map(([heading,body])=>`<h4>${heading}</h4><p>${body}</p>`).join('')}</div>
     </div>`:''}

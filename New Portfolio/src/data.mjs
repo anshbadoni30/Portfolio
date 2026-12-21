@@ -44,5 +44,5 @@ export const books = [
   { title: 'Steve Jobs', author: 'Walter Isaacson', cover: '/media/steve-jobs.jpg' },
   { title: 'The Power of Your Subconscious Mind', author: 'Dr. Joseph Murphy', cover: '/media/subconscious-mind.jpg' },
   { title: 'Atomic Habits', author: 'James Clear', cover: '/media/atomic-habits.jpg' },
-  { title: 'The Bhagavad Gita', cover: '/media/bhagavad-gita.jpg' }
+  { title: 'The Bhagavad Gita', cover: '/media/bhagavad-gita.webp' }
 ];

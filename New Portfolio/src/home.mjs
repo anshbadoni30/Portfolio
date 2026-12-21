@@ -6,7 +6,10 @@ import { contact } from './layout.mjs';
 function hero() {
   return `<section class="hero wrap" aria-labelledby="hello">
     <div class="hero-copy">
-      <h1 id="hello"><span class="greeting">Hi, I’m</span> Ansh Badoni.</h1>
+      <div class="intro">
+        <h1 id="hello" aria-label="Hi, I’m Ansh Badoni."><span class="greeting"><span class="salute" aria-hidden="true"><span lang="en">Hi</span></span><span class="suffix">, I’m</span></span> Ansh Badoni.</h1>
+        <button class="greeting-toggle" hidden aria-label="Pause greetings" title="Pause greetings">${icon('pause')}${icon('play')}</button>
+      </div>
       <p>I’m a <strong>software engineer</strong> in Delhi, India. <br>I build backend systems and AI applications.</p>
       <div class="actions">
         <a class="action" href="#projects">Selected work ${icon('down')}</a>

@@ -62,6 +62,10 @@ try {
   await desktop.goto(base);
   await desktop.waitForSelector('.portrait.rendered');
   await wait(2800);
+  await desktop.waitForSelector('.salute .active[lang=hi]');
+  assert.deepEqual(await desktop.locator('.salute span').evaluateAll(words=>words.map(word=>word.lang)),['en','hi','ja','fr','es']);
+  await desktop.click('.greeting-toggle');
+  assert.equal(await desktop.getAttribute('.greeting-toggle','aria-label'),'Resume greetings');
   const canvas=desktop.locator('.face canvas');
   const before=await canvas.screenshot();
   await canvas.hover();
@@ -71,6 +75,8 @@ try {
   await desktop.click('.portrait button');
   await wait(550);
   assert.ok(!before.equals(await canvas.screenshot()));
+  assert.equal(await desktop.getAttribute('.salute .active','lang'),'hi');
+  await desktop.click('.greeting-toggle');
   await desktop.click('.hero .action');
   await desktop.waitForSelector('#docsense .playing');
   await desktop.waitForSelector('#docsense .packet[visibility=visible]');
@@ -90,7 +96,14 @@ try {
   assert.ok(Math.abs((await desktop.locator('#insurance').boundingBox()).y)<45,'project deep link');
   const [download]=await Promise.all([desktop.waitForEvent('download'),desktop.locator('[download]').first().click()]);
   assert.ok((await readFile(await download.path())).equals(await readFile(new URL('../public/media/Ansh-Badoni-Resume.pdf',import.meta.url))));
-  console.log('Desktop portrait, playback, journey, copy and download passed');
+  const python=desktop.locator('.skills li').first();
+  await python.hover();
+  await desktop.waitForFunction(()=>getComputedStyle(document.querySelector('.skills li svg')).transform!=='none');
+  await desktop.mouse.move(1,1);
+  await python.focus();
+  await desktop.keyboard.press('Tab');
+  assert.ok(await desktop.locator('.skills li').nth(1).evaluate(el=>el.matches(':focus-visible')));
+  console.log('Desktop portrait, greetings, playback, journey, skills, copy and download passed');
   await desktop.close();
 
   const mobile=await page({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
@@ -133,6 +146,19 @@ try {
   await mobile.waitForSelector('.readout',{state:'hidden'});
   assert.equal(await mobile.locator('.rail article').count(),3);
   await routes(mobile);
+  await mobile.waitForSelector('.greeting-toggle',{state:'hidden'});
+  assert.equal(await mobile.locator('.salute').textContent(),'Hi');
+  await mobile.emulateMedia({reducedMotion:'no-preference'});
+  await mobile.goto(base+'/work#stack');
+  await mobile.waitForSelector('html.interactive');
+  const last=mobile.locator('.skills li').last();
+  await last.tap();
+  assert.ok(await last.evaluate(el=>el.classList.contains('tapped')));
+  await mobile.waitForSelector('.skills .tapped',{state:'detached'});
+  await mobile.goto(base+'/library');
+  assert.equal(await mobile.locator('.book img').count(),4);
+  assert.ok(await mobile.locator('.book img').evaluateAll(list=>list.every(img=>img.naturalWidth>0)));
+  assert.equal(await mobile.locator('.book img').last().getAttribute('src'),'/media/bhagavad-gita.webp');
   await mobile.close();
   console.log('Touch, theme, keyboard, reverse scrolling and all instant-mode traces passed');
 
