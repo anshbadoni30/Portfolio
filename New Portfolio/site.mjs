@@ -6,7 +6,8 @@ export const assets = [
   'fonts/hi.woff2','fonts/ja.woff2','fonts/hi-LICENSE.txt','fonts/ja-LICENSE.txt',
   'fonts/geist.woff2','fonts/geist-mono.woff2','fonts/geist-LICENSE.txt','fonts/geist-mono-LICENSE.txt',
   'media/marks.svg', 'media/Simple-Icons-LICENSE.txt', 'media/Ansh-Badoni-Resume.pdf',
-  'media/portrait-dark.webp', 'media/portrait-light.webp', 'media/tone.webp', 'media/travel.webp', 'media/social.png',
+  'media/portrait-dark.webp', 'media/portrait-light.webp', 'media/tone.webp', 'media/travel.webp', 'media/journey.webp', 'media/social.png',
+  'media/travel-small.webp','media/journey-small.webp',
   'media/dark-small.webp','media/light-small.webp',
   'media/Devicon-LICENSE.txt','media/LobeHub-LICENSE.txt',
   'media/steve-jobs.jpg','media/subconscious-mind.jpg','media/atomic-habits.jpg','media/bhagavad-gita.webp'

@@ -27,14 +27,14 @@ function diagram(project) {
       <span class="count mono"></span><p class="caption"></p>
     </div>
     <details class="transcript"><summary>Read the steps</summary>
-      <p class="example">Example question &nbsp; ${project.example}</p>
+      <p class="example">Example &nbsp; ${project.example}</p>
       ${alternatives}</details>
     <script type="application/json">${JSON.stringify(routes).replaceAll('<','\\u003c')}</script>
   </figure>`;
 }
 
 export function studies(full=false) {
-  return projects.map(project=>`
+  return projects.filter(project=>full || project.featured).map(project=>`
   <article class="case" id="${project.id}">
     <div class="case-intro">
       <div>
@@ -44,8 +44,9 @@ export function studies(full=false) {
       </div>
       <div>
         <p>${full?project.question:project.decision}</p>
-        ${full ? `<a class="text-link" href="https://github.com/anshbadoni30/${project.repo}">View on GitHub ${icon('diagonal')}</a>` :
-          `<a class="text-link" href="/work#${project.id}" aria-label="Read case study for ${project.name}">Read case study ${icon('diagonal')}</a>`}
+        ${full ? `<a class="text-link" href="https://github.com/${project.repo}">View on GitHub ${icon('diagonal')}</a>` :
+          `<a class="text-link" href="/work#${project.id}" aria-label="Read case study for ${project.name}">Read case study ${icon('diagonal')}</a>
+          <a class="text-link" href="https://github.com/${project.repo}" aria-label="${project.name} on GitHub">GitHub ${icon('diagonal')}</a>`}
       </div>
     </div>
     <div class="illustration">${diagram(project)}</div>

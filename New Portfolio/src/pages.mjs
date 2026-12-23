@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { home } from './home.mjs';
 import { layout, resume, profileLink } from './layout.mjs';
 import { icon } from './icons.mjs';
@@ -6,14 +7,25 @@ import { books, certificates, positions, skills } from './data.mjs';
 
 function about() {
   return `<div class="wrap about inner">
-    <div class="bio"><h1>About me.</h1>
-      <p>I’m Ansh Badoni, a software engineer from Delhi, India. I work at Tata Consultancy Services, and I studied Computer Science Engineering at Graphic Era University.</p>
+    <h1>About me.</h1>
+    <p class="bio-intro">I’m Ansh Badoni, a software engineer from Delhi, India. I work at Tata Consultancy Services, and I studied Computer Science Engineering at Graphic Era University.</p>
+    <div class="photographs">
+      <a class="photo" href="/media/travel.webp" aria-label="Enlarge the photograph at the domed building">
+        <img src="/media/travel-small.webp" width="450" height="600" alt="Ansh standing on the grass in front of a white domed building with arched doorways">
+      </a>
+      <a class="photo" href="/media/journey.webp" aria-label="Enlarge the photograph at the waterfall">
+        <img src="/media/journey-small.webp" width="800" height="600" alt="Ansh beside a black motorcycle on a bridge overlooking a forest waterfall">
+      </a>
+    </div>
+    <dialog class="viewer" aria-label="Enlarged photograph">
+      <form method="dialog"><button class="round" aria-label="Close photograph" autofocus>${icon('close')}</button></form>
+    </dialog>
+    <div class="bio">
       <p>I like working on the parts of software you rarely see. How does a service handle a request? How does an AI assistant find the one paragraph that actually answers a question? That curiosity keeps drawing me back to backend engineering and AI.</p>
       <p>Outside work, I read, travel, trek and go on pilgrimages. My playlists tend to alternate between The Weeknd and Arijit Singh. The transition can be a little abrupt.</p>
       <p>I’m calm by nature, quick with a dry remark, and always interested in hearing someone else’s side of the story.</p>
       <div class="actions"><a class="text-link" href="/work">My work ${icon('diagonal')}</a><a class="text-link" href="/library">My library ${icon('diagonal')}</a></div>
     </div>
-    <figure class="travel"><img src="/media/travel.webp" width="1080" height="1440" alt="Ansh standing on the grass in front of a white domed building with arched doorways"></figure>
   </div>`;
 }
 
@@ -27,10 +39,18 @@ const logoNames = {
   'Amazon S3':'aws-s3', 'Google Cloud':'googlecloud', Docker:'docker-icon', 'GitHub Actions':'githubactions',
   Git:'git', GitHub:'github', Selenium:'selenium', JUnit:'junit', Jenkins:'jenkins'
 };
+// Inline the trusted local marks at build time. External SVG <use> can lose
+// gradient and mask references on mobile. Each mark is used once on /work.
+const sprite = readFileSync(new URL('../public/media/marks.svg', import.meta.url), 'utf8');
+const marks = new Map(Array.from(
+  sprite.matchAll(/<symbol id="([^"]+)" viewBox="([^"]+)">([\s\S]*?)<\/symbol>/g),
+  ([,id,viewBox,art])=>[id, `<svg class="icon mark-${id}" aria-hidden="true" viewBox="${viewBox}">${art}</svg>`]
+));
 function skillMark(skill) {
   const logo = logoNames[skill];
   if (!logo) return icon(skill==='SQL'?'db':'code');
-  return `<svg class="icon mark-${logo}" aria-hidden="true"><use href="/media/marks.svg#${logo}"/></svg>`;
+  if (!marks.has(logo)) throw new Error('Missing skill artwork for '+skill);
+  return marks.get(logo);
 }
 
 function work() {
@@ -79,7 +99,7 @@ export function library(collection=books) {
 export const pages = {
   '/': ['Home', 'Ansh Badoni, software engineer in Delhi, India. Explore backend systems, AI applications and my journey from school to TCS.', home],
   '/about': ['About', 'Meet Ansh Badoni, a software engineer from Delhi who enjoys reading, trekking and travelling.', about],
-  '/work': ['Work', 'Explore Ansh Badoni’s experience, interactive AI architecture diagrams, certifications, tech stack and downloadable résumé.', work],
+  '/work': ['Work', 'Explore Ansh Badoni’s experience, interactive system architecture diagrams, certifications, tech stack and downloadable résumé.', work],
   '/library': ['Library', 'Books Ansh Badoni has read, from biographies to philosophy.', library]
 };
 export function render(route, origin) {

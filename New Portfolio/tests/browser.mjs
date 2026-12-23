@@ -39,8 +39,8 @@ async function journey(p) {
   await p.waitForFunction(()=>document.querySelector('.rail .current')?.dataset.year==='2010');
   assert.equal(await p.getAttribute('.current','data-year'),'2010');
 }
-async function routes(p) {
-  for (const {id,routes} of projects) {
+async function routes(p,full=false) {
+  for (const {id,routes} of projects.filter(project=>full || project.featured)) {
     const section=p.locator('#'+id);
     const edges=await section.locator('[data-edge]').evaluateAll(edges=>edges.map(edge=>edge.getTotalLength()));
     assert.ok(edges.every(n=>n>5));
@@ -61,11 +61,11 @@ try {
   const desktop=await page({viewport:{width:1440,height:900},permissions:['clipboard-read','clipboard-write']});
   await desktop.goto(base);
   await desktop.waitForSelector('.portrait.rendered');
-  await wait(2800);
   await desktop.waitForSelector('.salute .active[lang=hi]');
   assert.deepEqual(await desktop.locator('.salute span').evaluateAll(words=>words.map(word=>word.lang)),['en','hi','ja','fr','es']);
   await desktop.click('.greeting-toggle');
   assert.equal(await desktop.getAttribute('.greeting-toggle','aria-label'),'Resume greetings');
+  await wait(1600);
   const canvas=desktop.locator('.face canvas');
   const before=await canvas.screenshot();
   await canvas.hover();
@@ -78,15 +78,15 @@ try {
   assert.equal(await desktop.getAttribute('.salute .active','lang'),'hi');
   await desktop.click('.greeting-toggle');
   await desktop.click('.hero .action');
-  await desktop.waitForSelector('#docsense .playing');
-  await desktop.waitForSelector('#docsense .packet[visibility=visible]');
-  await desktop.click('#docsense [data-command=play]');
-  const caption=await desktop.textContent('#docsense .caption');
+  await desktop.waitForSelector('#events .playing');
+  await desktop.waitForSelector('#events .packet[visibility=visible]');
+  await desktop.click('#events [data-command=play]');
+  const caption=await desktop.textContent('#events .caption');
   await wait(700);
-  assert.equal(await desktop.textContent('#docsense .caption'),caption);
-  await desktop.focus('[data-key=rewrite]');
+  assert.equal(await desktop.textContent('#events .caption'),caption);
+  await desktop.focus('[data-key=duplicate]');
   await desktop.keyboard.press('Enter');
-  assert.equal(await desktop.textContent('#docsense .paths [aria-pressed=true]'),'Retry');
+  assert.equal(await desktop.textContent('#events .paths [aria-pressed=true]'),'Repeat');
   await journey(desktop);
   await desktop.click('.copy');
   await desktop.waitForFunction(()=>document.querySelector('.address small').textContent==='Email copied');
@@ -104,6 +104,18 @@ try {
   await desktop.keyboard.press('Tab');
   assert.ok(await desktop.locator('.skills li').nth(1).evaluate(el=>el.matches(':focus-visible')));
   console.log('Desktop portrait, greetings, playback, journey, skills, copy and download passed');
+  await desktop.goto(base+'/about');
+  for(const photo of await desktop.locator('.photo').all()){
+    await photo.hover();
+    await desktop.waitForSelector('.photo.tilting');
+    await photo.focus();
+    await desktop.keyboard.press('Enter');
+    await desktop.waitForSelector('dialog[open] img');
+    await desktop.waitForFunction(()=>document.querySelector('dialog img')?.naturalWidth>800);
+    assert.equal(await desktop.getAttribute('dialog img','src'),await photo.evaluate(a=>a.href));
+    await desktop.keyboard.press('Escape');
+    await desktop.waitForSelector('dialog',{state:'hidden'});
+  }
   await desktop.close();
 
   const mobile=await page({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
@@ -138,6 +150,10 @@ try {
   await mobile.goBack();
   await mobile.waitForSelector('.journey.moving .current');
   await mobile.goto(base+'/about');
+  await mobile.locator('.photo').last().tap();
+  await mobile.waitForSelector('dialog[open] img');
+  await mobile.tap('dialog button');
+  await mobile.waitForSelector('dialog',{state:'hidden'});
   await mobile.tap('.contact-link');
   await mobile.waitForURL(base+'/#contact');
   await mobile.waitForFunction(()=>document.querySelector('#contact')?.getBoundingClientRect().top<400);
@@ -148,6 +164,9 @@ try {
   await routes(mobile);
   await mobile.waitForSelector('.greeting-toggle',{state:'hidden'});
   assert.equal(await mobile.locator('.salute').textContent(),'Hi');
+  await mobile.goto(base+'/work');
+  await mobile.waitForSelector('html.interactive');
+  await routes(mobile,true);
   await mobile.emulateMedia({reducedMotion:'no-preference'});
   await mobile.goto(base+'/work#stack');
   await mobile.waitForSelector('html.interactive');

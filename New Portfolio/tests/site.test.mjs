@@ -72,6 +72,18 @@ test('journey chronology, library variants and skill inventory',()=>{
   const list=Object.values(skills).flat();
   assert.equal(new Set(list).size,list.length);
 });
+test('featured projects and full archive have distinct inventories',()=>{
+  const home=files.get('/').toString(), work=files.get('/work').toString();
+  assert.deepEqual(projects.filter(p=>p.featured).map(p=>p.id),['events','foodbuzzer']);
+  assert.deepEqual(projects.map(p=>p.id),['events','foodbuzzer','insurance']);
+  for(const {id,repo,featured} of projects){
+    assert.equal(home.includes('href="/work#'+id+'"'),featured);
+    assert.equal(home.includes('https://github.com/'+repo),featured);
+    assert.ok(work.includes('id="'+id+'"') && work.includes('https://github.com/'+repo));
+  }
+  assert.ok(work.includes('DevOps') && work.includes('Claude Certified Developer'));
+  assert.equal(files.get('/about').toString().match(/class="photo"/g).length,2);
+});
 test('point positions are deterministic',()=>{
   const gradient=new Uint8Array(580*600*4).fill(180);
   assert.deepEqual(sample(gradient,5),sample(gradient,5));
@@ -80,7 +92,11 @@ test('technology symbols are present in the local sprite',()=>{
   const sprite=files.get('/media/marks.svg').toString();
   const ids=[...sprite.matchAll(/ id="([^"]+)"/g)].map(match=>match[1]);
   assert.equal(ids.length,new Set(ids).size);
-  const uses=[...files.get('/work').toString().matchAll(/<use href="\/media\/marks.svg#([^"]+)"/g)];
+  const work=files.get('/work').toString();
+  const uses=[...work.matchAll(/<svg class="icon mark-([^"]+)"/g)];
+  assert.doesNotMatch(work,/<use href="\/media\/marks.svg/);
+  for(const [,paint] of work.matchAll(/url\(#([^)]+)\)/g)) assert.ok(work.includes('id="'+paint+'"'),paint);
+  assert.match(work,/mark-python"[^>]*><linearGradient/);
   // SQL uses the generic database glyph, all other skills have brand marks.
   assert.equal(uses.length,Object.values(skills).flat().length-1);
   for (const [,id] of uses) assert.ok(ids.includes(id),id);

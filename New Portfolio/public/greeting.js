@@ -6,7 +6,7 @@ export function greeting(intro,signal) {
   const original=windowEl.firstElementChild;
   let current=0, timer, visible=false;
   let paused=sessionPaused();
-  const hold=2750;
+  const interval=1500;
   function sessionPaused() {
     try {return sessionStorage.getItem('pauseGreeting')==='yes';} catch {return false;}
   }
@@ -31,13 +31,13 @@ export function greeting(intro,signal) {
     current=index;
     measure();
   }
-  function schedule(delay=hold){
+  function schedule(){
     clearTimeout(timer);
     if(paused || document.hidden || !visible || signal.aborted) return;
     timer=setTimeout(()=>{
       show((current+1)%words.length);
-      schedule(hold+520);
-    },delay);
+      schedule();
+    },interval);
   }
   function sync(){
     toggle.classList.toggle('paused',paused);

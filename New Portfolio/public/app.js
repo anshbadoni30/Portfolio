@@ -83,6 +83,49 @@ if (copy && navigator.clipboard?.writeText) {
   });
 }
 
+// Keep the hit area still. Only the image follows the pointer.
+const viewer = document.querySelector('.viewer');
+if (viewer && typeof viewer.showModal==='function') {
+  const photos = document.querySelectorAll('.photo');
+  for (const link of photos) {
+    const photo = link.querySelector('img');
+    const release = ()=>{
+      photo.style.removeProperty('--tilt-x');
+      photo.style.removeProperty('--tilt-y');
+      photo.style.removeProperty('--shift');
+      link.classList.remove('tilting');
+    };
+    link.addEventListener('pointermove',event=>{
+      if (reduced.matches || event.pointerType==='touch') return;
+      const rect = link.getBoundingClientRect();
+      const x = (event.clientX-rect.left)/rect.width-.5;
+      const y = (event.clientY-rect.top)/rect.height-.5;
+      photo.style.setProperty('--tilt-x',(-y*7)+'deg');
+      photo.style.setProperty('--tilt-y',(x*9)+'deg');
+      photo.style.setProperty('--shift',(x*9)+'px');
+      link.classList.add('tilting');
+    },{passive:true});
+    link.addEventListener('pointerleave',release);
+    link.addEventListener('pointercancel',release);
+    link.addEventListener('click',event=>{
+      if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      release();
+      const enlarged = photo.cloneNode();
+      enlarged.removeAttribute('style');
+      // Keep the quick preview available when the full photograph is slow.
+      enlarged.addEventListener('error',()=>{ enlarged.src=photo.src; },{once:true});
+      enlarged.src=link.href;
+      viewer.querySelector('img')?.remove();
+      viewer.append(enlarged);
+      viewer.showModal();
+    });
+  }
+  viewer.addEventListener('click',event=>{
+    if(event.target===viewer) viewer.close();
+  });
+}
+
 const stage = document.querySelector('.portrait');
 const clock = document.querySelector('#local-time');
 const time = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'});

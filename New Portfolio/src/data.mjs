@@ -15,7 +15,9 @@ export const journey = [
 ];
 
 export const positions = [
-  journey[0],
+  { ...journey[0],
+    summary: 'In my DevOps role, I monitor multiple application interfaces, perform daily health checks and review logs to identify failures. When I find a problem, I raise an incident and investigate the cause.',
+    detail: 'I debug interface code to address recurring errors and automate routine operational tasks to reduce manual work.' },
   { role: 'Trainee Programmer', name: 'MoneyShine InfoCom Pvt. Ltd.', place: 'Delhi, India', date: 'July – August 2024',
     summary: 'I worked on real-time traffic sign and signal recognition using YOLOv8x, VGG16 and EfficientNet-B3. The training data covered over 100,000 images, 76 sign categories and three traffic light states. The system reached 76.69% accuracy in tests that included blur and adverse weather.',
     detail: 'I packaged the models with Docker, deployed them on EC2 and used GitHub Actions for builds and testing, S3 for storage and CloudWatch for monitoring.' },
@@ -26,6 +28,7 @@ export const positions = [
 ];
 
 export const certificates = [
+  ['Claude Certified Developer - Foundations', 'Anthropic', '3 September 2026', 'https://www.credly.com/badges/ebdec49f-305d-4393-b6c6-d4a953a41015'],
   ['Convolutional Neural Networks', 'Andrew Ng · DeepLearning.AI', 'July 2024', 'https://www.coursera.org/account/accomplishments/verify/DCR32VVD2N7A'],
   ['Google Cloud Computing Foundations Certificate', 'Google Cloud', 'April 2024', 'https://www.credly.com/badges/ff95cb1a-21ac-4377-90da-6ded46eeff02/public_url'],
   ['Neural Networks and Deep Learning', 'Andrew Ng · DeepLearning.AI', 'February 2024', 'https://www.coursera.org/account/accomplishments/verify/XYF3WEL5UWUC']

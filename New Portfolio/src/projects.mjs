@@ -1,58 +1,95 @@
-// Node positions use column and row pairs for the wide and narrow diagrams.
-// A route is an ordered list of node IDs and the captions shown on arrival.
+// Coordinate pairs position each node on the wide grid, then on the phone grid.
+// Set featured to true for Selected Work. Every entry appears on /work.
 export const projects = [
   {
-    id: 'docsense', name: 'DocSense AI', date: 'November 2025', repo: 'DocSense-AI',
-    question: 'How do you answer a question when the first search turns up the wrong pages?',
-    intro: 'A document assistant that checks the relevance of retrieved passages before it drafts an answer.',
-    decision: 'I put a grading step between search and generation so the system can rewrite a weak query and search again.',
+    id: 'events', featured: true, name: 'Event Management REST API', date: 'August 2025',
+    repo: 'anshbadoni30/Event-Management-REST-API-in-Go',
+    intro: 'A Go API for creating events, managing guest lists and finding the events someone is attending.',
+    decision: 'Anyone can browse events. To change a guest list, the API checks who owns the event and whether the guest is already on the list.',
+    question: 'What happens when an organiser invites the same person twice?',
     details: [
-      ['Indexing documents', 'Gemini turns document passages into vectors. Chroma stores them alongside the text, so a question can find a passage even when the wording differs.'],
-      ['Choosing the next step', 'LangGraph coordinates retrieval, grading, rewriting, generation and validation. Searching again costs an extra round trip, but it gives the assistant a chance to recover from a poor match before writing an answer.'],
-      ['Results from my project evaluation', 'I recorded a 35% improvement in document relevance, a 40% improvement in response accuracy and a 30% reduction in hallucination rates. These are the figures reported in my résumé.']
+      ['Separating public and protected routes', 'Gin serves versioned endpoints under /api/v1. People can browse events without signing in. For protected requests, middleware verifies the bearer token, looks up the user in SQLite and passes that identity to the handler.'],
+      ['Checking ownership', 'The handler loads the event and the invited user. It compares the signed-in user with the event owner before allowing a change. A different organiser receives a 403 response.'],
+      ['Handling a repeat invitation', 'An attendee row links a user to an event. The handler checks that pair before inserting it. An existing pair returns 409 Conflict. Otherwise, SQLite assigns an ID and the API returns the new record as JSON.']
     ],
-    tools: ['Python', 'LangChain', 'LangGraph', 'Gemini', 'Chroma'],
-    example: '“Which section explains returns?”',
-    diagram: 'LangGraph · illustrative flow',
+    tools: ['Go', 'Gin', 'SQLite', 'JWT', 'golang-migrate', 'Swagger'],
+    diagram: 'Guest list', example: 'What if a guest is invited twice?',
     nodes: {
-      docs: ['Documents', 'PDF input', 'file', 0,0, 0,0],
-      embed: ['Gemini', 'Embeddings', 'spark', 1,0, 1,0],
-      db: ['Chroma', 'Vector index', 'db', 2,0, 1,1],
-      query: ['Question', 'User input', 'chat', 0,1, 0,1],
-      search: ['Retrieve', 'Similarity search', 'search', 1,1, 0,2],
-      grade: ['Grade', 'Relevance', 'check', 2,1, 1,2],
-      rewrite: ['Rewrite', 'Refine query', 'edit', 1,2, 0,3],
-      generate: ['Gemini', 'Generation', 'spark', 3,1, 1,3],
-      validate: ['Validate', 'Answer check', 'check', 3,2, 1,4]
+      client: ['Invite', 'POST request', 'screen', 0,0, 0,0],
+      gin: ['Gin', 'Router', 'server', 1,0, 1,0],
+      auth: ['JWT', 'Middleware', 'code', 2,0, 1,1],
+      owner: ['Owner', 'Permission', 'check', 3,0, 0,1],
+      lookup: ['Guest list', 'Check pair', 'search', 3,1, 0,2],
+      insert: ['SQLite', 'Insert row', 'db', 2,1, 1,2],
+      created: ['Created', '201 · JSON', 'file', 1,1, 1,3],
+      duplicate: ['Conflict', '409 · JSON', 'chat', 3,2, 0,3]
     },
-    links: [['docs','embed'],['embed','db'],['db','search'],['query','search'],['search','grade'],['grade','rewrite'],['rewrite','search'],['grade','generate'],['generate','validate']],
+    links: [['client','gin'],['gin','auth'],['auth','owner'],['owner','lookup'],['lookup','insert'],['insert','created'],['lookup','duplicate']],
     routes: {
-      'Ask': [
-        ['query','The question enters the LangGraph workflow.'],
-        ['search','Search the Chroma index for passages related to the question.'],
-        ['grade','Check whether those passages are useful for answering the question.'],
-        ['generate','Gemini drafts a response from the selected passages.'],
-        ['validate','Check the generated answer before returning it.']
+      'Invite': [
+        ['client','The organiser sends the event ID and the guest’s user ID.'],
+        ['gin','Gin matches POST /api/v1/events/:id/attendees/:userid.'],
+        ['auth','Middleware verifies the JWT and loads the signed-in user.'],
+        ['owner','The handler finds the event and guest, then confirms ownership.'],
+        ['lookup','No attendee row exists for this user and event.'],
+        ['insert','SQLite stores the two IDs and assigns an attendee ID.'],
+        ['created','The API returns 201 Created with the new attendee record.']
       ],
-      'Retry': [
-        ['query','Start with the same example question.'],
-        ['search','Retrieve the closest matching passages.'],
-        ['grade','In this example, the retrieved material is too weak to use.'],
-        ['rewrite','Rephrase the question to make the next search more specific.'],
-        ['search','Run a second search against the same document index.'],
-        ['grade','Check the new evidence. This time the passages are relevant.'],
-        ['generate','Generate a response using the improved context.'],
-        ['validate','Validate the answer after the retry.']
-      ],
-      'Index': [
-        ['docs','Prepare passages from the source documents.'],
-        ['embed','Use Gemini embeddings to represent the text as vectors.'],
-        ['db','Store the vectors in Chroma for later searches.']
+      'Repeat': [
+        ['client','The organiser invites the same guest again.'],
+        ['gin','Gin routes the request to the protected attendee endpoint.'],
+        ['auth','The token identifies the signed-in organiser.'],
+        ['owner','The handler confirms the organiser owns this event.'],
+        ['lookup','The event ID and user ID already appear together.'],
+        ['duplicate','The API returns 409 Conflict and skips the insert.']
       ]
     }
   },
   {
-    id: 'insurance', name: 'AI Insurance Chatbot', date: 'May 2025', repo: 'insurance_chatbot',
+    id: 'foodbuzzer', featured: true, name: 'FoodBuzzer Backend', date: 'March 2026',
+    repo: 'Matvibhor24/FoodBuzzer_backend',
+    intro: 'A restaurant backend that connects online orders, kitchen recipes and ingredient stock.',
+    decision: 'Two dishes can use the same ingredient. FoodBuzzer adds up what the whole cart needs before the kitchen accepts an order.',
+    question: 'How does a kitchen know whether it can make every dish in a cart?',
+    details: [
+      ['Taking an order', 'Spring MVC validates the request and passes it to the order service. A staff order uses the employee’s restaurant. A public order uses a restaurant slug and requires the restaurant to be live and accepting orders.'],
+      ['Counting shared ingredients', 'For each product, the service multiplies the number of portions by the recipe quantity and the ingredient quantity. It groups those amounts by ingredient so that different dishes drawing on the same stock are counted together.'],
+      ['From pending to accepted', 'The service checks availability before saving the cart and pending order through Spring Data JPA. Stock can change while an order waits. On acceptance, the service checks quantities again before deducting them. If the deduction fails, the order is marked as failed.']
+    ],
+    tools: ['Java 17', 'Spring Boot', 'Spring MVC', 'Spring Data JPA', 'MySQL'],
+    example: 'Can the kitchen fulfil the entire cart?', diagram: 'Order lifecycle',
+    nodes: {
+      order: ['Order', 'Spring MVC', 'screen', 0,0, 0,0],
+      restaurant: ['Restaurant', 'Live menu', 'server', 1,0, 1,0],
+      recipe: ['Recipes', 'Ingredients', 'file', 2,0, 1,1],
+      stock: ['Inventory', 'Availability', 'search', 3,0, 0,1],
+      pending: ['MySQL', 'Pending order', 'db', 3,1, 0,2],
+      receipt: ['Response', '200 · JSON', 'chat', 2,1, 1,2],
+      kitchen: ['Kitchen', 'Status update', 'edit', 0,2, 0,3],
+      review: ['Recheck', 'Current stock', 'search', 1,2, 1,3],
+      deduct: ['Deduct', 'Save stock', 'db', 2,2, 1,4],
+      accepted: ['Accepted', 'Order status', 'check', 3,2, 0,4]
+    },
+    links: [['order','restaurant'],['restaurant','recipe'],['recipe','stock'],['stock','pending'],['pending','receipt'],['kitchen','review'],['review','deduct'],['deduct','accepted']],
+    routes: {
+      'Checkout': [
+        ['order','The customer sends a cart to POST /api/orders/create.'],
+        ['restaurant','The service finds the live restaurant by its slug.'],
+        ['recipe','Recipes translate dishes into total quantities per ingredient.'],
+        ['stock','Compare each total with the stock on hand.'],
+        ['pending','JPA saves the cart and a pending order in MySQL.'],
+        ['receipt','The controller returns the order details with HTTP 200.']
+      ],
+      'Accept': [
+        ['kitchen','Staff request acceptance via PUT /api/orders/{orderId}/status.'],
+        ['review','Recalculate the ingredients and check current stock again.'],
+        ['deduct','With enough stock, subtract the quantities and save the changes.'],
+        ['accepted','Save the accepted status and return the updated order.']
+      ]
+    }
+  },
+  {
+    id: 'insurance', name: 'AI Insurance Chatbot', date: 'May 2025', repo: 'anshbadoni30/insurance_chatbot', featured: false,
     question: 'How can a follow-up question keep the policy and the conversation in context?',
     intro: 'A conversational assistant that searches insurance documents and brings the relevant passages into a chat.',
     decision: 'I index the PDFs ahead of time, so the app can look up three relevant passages without reading every policy on each request.',
